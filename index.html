@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Self-Driving Car: Image Detection</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to right, #eef2f3, #dfe9f3);
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      margin: 20px;
+      color: #333;
+    }
+    #output-image {
+      border: 5px solid #222;
+      border-radius: 12px;
+      margin-top: 20px;
+      box-shadow: 0px 4px 20px rgba(0,0,0,0.3);
+      max-width: 80%;
+    }
+    .controls {
+      margin-top: 25px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 10px;
+      display: inline-block;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+    }
+    input[type="file"] {
+      padding: 8px;
+      border: 1px solid #888;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      padding: 8px 16px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #007bff;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    footer {
+      margin-top: 40px;
+      padding: 10px;
+      font-size: 13px;
+      color: #555;
+    }
+    #detections {
+      margin-top: 20px;
+      font-size: 16px;
+      text-align: left;
+      display: inline-block;
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>🚗 Self-Driving Car Detection</h1>
+
+  <div class="controls">
+    <input type="file" id="imageInput" accept="image/*">
+    <button onclick="uploadImage()">Upload & Detect</button>
+  </div>
+
+  <div>
+    <img id="output-image" alt="Processed Image will appear here">                                             
+  </div>
+
+  <div id="detections"></div>
+
+  <footer>
+    Powered by YOLOv8 | Detects Persons, Cars, Bikes, Traffic Lights & Colors
+  </footer>
+
+  <script>
+    async function uploadImage() {
+      const fileInput = document.getElementById("imageInput");
+      if (!fileInput.files.length) {
+        alert("Please choose an image first!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("image", fileInput.files[0]);
+
+      const response = await fetch("http://127.0.0.1:5000/upload_image", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      document.getElementById("output-image").src = "http://127.0.0.1:5000" + data.image_url;
+
+      let detectionList = "<h3>Detected Objects:</h3><ul>";
+      data.detections.forEach(det => {
+        detectionList += `<li>${det.label} - Confidence: ${det.confidence}</li>`;
+      });
+      detectionList += "</ul>";
+      document.getElementById("detections").innerHTML = detectionList;
+    }
+  </script>
+</body>
+</html>
